@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - HMS{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-calendar"></i> My Appointments</h2>
+
+{% if appointments %}
+<div class="row">
+    {% for apt in appointments %}
+    <div class="col-md-12 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5 class="card-title">Dr. {{ apt.doctor.user.full_name }}</h5>
+                        <p class="mb-1"><strong>Specialization:</strong> {{ apt.doctor.specialization }}</p>
+                        <p class="mb-1"><strong>Department:</strong> {{ apt.doctor.department.name }}</p>
+                        <p class="mb-1">
+                            <i class="bi bi-calendar"></i> <strong>Date:</strong> {{ apt.appointment_date.strftime('%B %d, %Y') }}
+                        </p>
+                        <p class="mb-1">
+                            <i class="bi bi-clock"></i> <strong>Time:</strong> {{ apt.appointment_time }}
+                        </p>
+                        {% if apt.reason %}
+                        <p class="mb-1"><strong>Reason:</strong> {{ apt.reason }}</p>
+                        {% endif %}
+                        <p class="mb-0">
+                            <strong>Status:</strong>
+                            <span class="badge bg-{% if apt.status == 'Booked' %}primary{% elif apt.status == 'Completed' %}success{% else %}secondary{% endif %}">
+                                {{ apt.status }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <p class="text-muted small mb-3">Booked on: {{ apt.created_at.strftime('%Y-%m-%d') }}</p>
+
+                        {% if apt.status == 'Booked' %}
+                        <div class="d-flex flex-column gap-2">
+                            <a href="{{ url_for('reschedule_appointment', appointment_id=apt.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-calendar-event"></i> Reschedule
+                            </a>
+                            <form method="POST" action="{{ url_for('cancel_my_appointment', appointment_id=apt.id) }}" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </button>
+                            </form>
+                        </div>
+                        {% elif apt.status == 'Completed' and apt.treatment %}
+                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#treatmentModal{{ apt.id }}">
+                            <i class="bi bi-file-medical"></i> View Treatment
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if apt.status == 'Completed' and apt.treatment %}
+    <div class="modal fade" id="treatmentModal{{ apt.id }}" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Treatment Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <h6>Appointment Information</h6>
+                        <p class="mb-1"><strong>Doctor:</strong> Dr. {{ apt.doctor.user.full_name }}</p>
+                        <p class="mb-1"><strong>Date:</strong> {{ apt.appointment_date.strftime('%B %d, %Y') }}</p>
+                        <p class="mb-0"><strong>Time:</strong> {{ apt.appointment_time }}</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <h6>Diagnosis</h6>
+                        <p>{{ apt.treatment.diagnosis }}</p>
+                    </div>
+                    {% if apt.treatment.prescription %}
+                    <div class="mb-3">
+                        <h6>Prescription</h6>
+                        <p>{{ apt.treatment.prescription }}</p>
+                    </div>
+                    {% endif %}
+                    {% if apt.treatment.notes %}
+                    <div class="mb-3">
+                        <h6>Additional Notes</h6>
+                        <p>{{ apt.treatment.notes }}</p>
+                    </div>
+                    {% endif %}
+                    {% if apt.treatment.follow_up_date %}
+                    <div class="alert alert-info">
+                        <strong>Follow-up Date:</strong> {{ apt.treatment.follow_up_date.strftime('%B %d, %Y') }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    You don't have any appointments yet. <a href="{{ url_for('search_doctors') }}">Book your first appointment</a>
+</div>
+{% endif %}
+{% endblock %}

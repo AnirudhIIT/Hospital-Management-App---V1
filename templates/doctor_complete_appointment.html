@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Complete Appointment - HMS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Complete Appointment</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Patient:</strong> {{ appointment.patient.user.full_name }}</p>
+                        <p><strong>Age:</strong> {% if appointment.patient.date_of_birth %}{{ ((appointment.appointment_date - appointment.patient.date_of_birth).days / 365.25)|round|int }} years{% else %}N/A{% endif %}</p>
+                        <p><strong>Gender:</strong> {{ appointment.patient.gender or 'N/A' }}</p>
+                        <p><strong>Blood Group:</strong> {{ appointment.patient.blood_group or 'N/A' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Date:</strong> {{ appointment.appointment_date.strftime('%B %d, %Y') }}</p>
+                        <p><strong>Time:</strong> {{ appointment.appointment_time }}</p>
+                        <p><strong>Reason for Visit:</strong> {{ appointment.reason or 'N/A' }}</p>
+                    </div>
+                </div>
+
+                {% if appointment.patient.medical_history %}
+                <div class="alert alert-info">
+                    <strong>Medical History:</strong> {{ appointment.patient.medical_history }}
+                </div>
+                {% endif %}
+
+                <hr>
+
+                <form method="POST" action="{{ url_for('complete_appointment', appointment_id=appointment.id) }}">
+                    <div class="mb-3">
+                        <label for="diagnosis" class="form-label">Diagnosis *</label>
+                        <textarea class="form-control" id="diagnosis" name="diagnosis" rows="4" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="prescription" class="form-label">Prescription</label>
+                        <textarea class="form-control" id="prescription" name="prescription" rows="4" placeholder="Enter medication details, dosage, and instructions..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Additional Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="follow_up_date" class="form-label">Follow-up Date (Optional)</label>
+                        <input type="date" class="form-control" id="follow_up_date" name="follow_up_date">
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Save & Mark Complete
+                        </button>
+                        <a href="{{ url_for('doctor_appointments_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Patient History</h6>
+            </div>
+            <div class="card-body">
+                {% if patient_history %}
+                <div class="list-group">
+                    {% for past_apt in patient_history[:5] %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ past_apt.appointment_date.strftime('%b %d, %Y') }}</h6>
+                                <p class="mb-1 small"><strong>Diagnosis:</strong> {{ past_apt.treatment.diagnosis[:100] if past_apt.treatment.diagnosis|length > 100 else past_apt.treatment.diagnosis }}</p>
+                                {% if past_apt.treatment.prescription %}
+                                <p class="mb-0 small text-muted">{{ past_apt.treatment.prescription[:80] }}...</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-3">
+                    <a href="{{ url_for('view_patient_history', patient_id=appointment.patient_id) }}" class="btn btn-sm btn-outline-primary w-100">
+                        View Full History
+                    </a>
+                </div>
+                {% else %}
+                <p class="text-muted">No previous history available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

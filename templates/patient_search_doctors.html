@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Find Doctors - HMS{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-search"></i> Find Doctors</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('search_doctors') }}">
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label for="search" class="form-label">Search by Name or Specialization</label>
+                    <input type="text" class="form-control" id="search" name="search" placeholder="e.g., Cardiology, Dr. Smith..." value="{{ search_query }}">
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="department" class="form-label">Filter by Department</label>
+                    <select class="form-select" id="department" name="department">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if selected_department == dept.id|string %}selected{% endif %}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                        {% if search_query or selected_department %}
+                        <a href="{{ url_for('search_doctors') }}" class="btn btn-outline-danger">
+                            <i class="bi bi-x"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if doctors %}
+<div class="row">
+    {% for doctor in doctors %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="card-title mb-1">Dr. {{ doctor.user.full_name }}</h5>
+                        <p class="text-muted mb-0">{{ doctor.specialization }}</p>
+                    </div>
+                    <span class="badge bg-success">Available</span>
+                </div>
+
+                <div class="mb-3">
+                    <p class="mb-1"><i class="bi bi-building"></i> <strong>Department:</strong> {{ doctor.department.name }}</p>
+                    <p class="mb-1"><i class="bi bi-award"></i> <strong>Qualification:</strong> {{ doctor.qualification or 'N/A' }}</p>
+                    <p class="mb-1"><i class="bi bi-briefcase"></i> <strong>Experience:</strong> {{ doctor.experience_years }} years</p>
+                    <p class="mb-1"><i class="bi bi-cash"></i> <strong>Consultation Fee:</strong> ₹{{ doctor.consultation_fee }}</p>
+                </div>
+
+                <div class="mb-3">
+                    <p class="mb-1"><strong>Availability:</strong></p>
+                    <p class="mb-0 small">
+                        <i class="bi bi-calendar-week"></i> {{ doctor.available_days }}<br>
+                        <i class="bi bi-clock"></i> {{ doctor.available_time_start }} - {{ doctor.available_time_end }}
+                    </p>
+                </div>
+
+                <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary w-100">
+                    <i class="bi bi-calendar-plus"></i> Book Appointment
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    {% if search_query or selected_department %}
+    No doctors found matching your criteria. <a href="{{ url_for('search_doctors') }}">Show all doctors</a>
+    {% else %}
+    No doctors available at the moment.
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

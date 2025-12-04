@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Add Doctor - HMS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="mb-4"><i class="bi bi-person-plus"></i> Add New Doctor</h3>
+
+                <form method="POST" action="{{ url_for('add_new_doctor') }}">
+                    <h5 class="mb-3">Account Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username *</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password *</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-3">Professional Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="department_id" class="form-label">Department *</label>
+                            <select class="form-select" id="department_id" name="department_id" required>
+                                <option value="">Select Department...</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="specialization" class="form-label">Specialization *</label>
+                            <input type="text" class="form-control" id="specialization" name="specialization" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="qualification" class="form-label">Qualification</label>
+                            <input type="text" class="form-control" id="qualification" name="qualification" placeholder="e.g., MBBS, MD">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="experience_years" class="form-label">Experience (Years)</label>
+                            <input type="number" class="form-control" id="experience_years" name="experience_years">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="consultation_fee" class="form-label">Consultation Fee (₹)</label>
+                        <input type="number" step="0.01" class="form-control" id="consultation_fee" name="consultation_fee">
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-3">Availability</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Available Days *</label>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="available_days" value="Mon" id="mon">
+                                    <label class="form-check-label" for="mon">Monday</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="available_days" value="Tue" id="tue">
+                                    <label class="form-check-label" for="tue">Tuesday</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="available_days" value="Wed" id="wed">
+                                    <label class="form-check-label" for="wed">Wednesday</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="available_days" value="Thu" id="thu">
+                                    <label class="form-check-label" for="thu">Thursday</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="available_days" value="Fri" id="fri">
+                                    <label class="form-check-label" for="fri">Friday</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="available_days" value="Sat" id="sat">
+                                    <label class="form-check-label" for="sat">Saturday</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="available_days" value="Sun" id="sun">
+                                    <label class="form-check-label" for="sun">Sunday</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="available_time_start" class="form-label">Start Time *</label>
+                            <input type="time" class="form-control" id="available_time_start" name="available_time_start" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="available_time_end" class="form-label">End Time *</label>
+                            <input type="time" class="form-control" id="available_time_end" name="available_time_end" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Add Doctor
+                        </button>
+                        <a href="{{ url_for('list_doctors') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

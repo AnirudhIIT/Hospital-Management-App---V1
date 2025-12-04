@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Treatment History - HMS{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-clock-history"></i> My Treatment History</h2>
+
+{% if treatments %}
+{% for apt in treatments %}
+<div class="card mb-3">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ apt.appointment_date.strftime('%B %d, %Y') }}</strong> at {{ apt.appointment_time }}
+            </div>
+            <span class="badge bg-success">Completed</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <h5 class="card-title">Dr. {{ apt.doctor.user.full_name }}</h5>
+                <p class="mb-1"><strong>Department:</strong> {{ apt.doctor.department.name }}</p>
+                <p class="mb-0"><strong>Specialization:</strong> {{ apt.doctor.specialization }}</p>
+            </div>
+            <div class="col-md-6 text-end">
+                {% if apt.treatment.follow_up_date %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-calendar-check"></i> <strong>Follow-up:</strong> {{ apt.treatment.follow_up_date.strftime('%B %d, %Y') }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if apt.treatment %}
+        <hr>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <h6><i class="bi bi-file-medical"></i> Diagnosis</h6>
+                <p>{{ apt.treatment.diagnosis }}</p>
+            </div>
+
+            {% if apt.treatment.prescription %}
+            <div class="col-md-12 mb-3">
+                <h6><i class="bi bi-prescription2"></i> Prescription</h6>
+                <div class="alert alert-light">
+                    <pre class="mb-0" style="white-space: pre-wrap;">{{ apt.treatment.prescription }}</pre>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if apt.treatment.notes %}
+            <div class="col-md-12 mb-3">
+                <h6><i class="bi bi-journal-text"></i> Additional Notes</h6>
+                <p>{{ apt.treatment.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="text-muted">No treatment details available.</p>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> You don't have any completed treatments yet. <a href="{{ url_for('search_doctors') }}">Book an appointment</a> to get started.
+</div>
+{% endif %}
+{% endblock %}

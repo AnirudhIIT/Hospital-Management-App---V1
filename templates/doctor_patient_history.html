@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Patient History - HMS{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-clock-history"></i> Patient Medical History</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>{{ patient.user.full_name }}</h5>
+                <p class="mb-1"><strong>Email:</strong> {{ patient.user.email }}</p>
+                <p class="mb-1"><strong>Phone:</strong> {{ patient.user.phone or 'N/A' }}</p>
+                <p class="mb-1"><strong>Date of Birth:</strong> {{ patient.date_of_birth.strftime('%Y-%m-%d') if patient.date_of_birth else 'N/A' }}</p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Gender:</strong> {{ patient.gender or 'N/A' }}</p>
+                <p class="mb-1"><strong>Blood Group:</strong> {{ patient.blood_group or 'N/A' }}</p>
+                <p class="mb-1"><strong>Address:</strong> {{ patient.address or 'N/A' }}</p>
+            </div>
+        </div>
+        {% if patient.medical_history %}
+        <hr>
+        <div class="alert alert-info">
+            <strong>Medical History:</strong> {{ patient.medical_history }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<h4 class="mb-3">Treatment History</h4>
+
+{% if appointments %}
+{% for apt in appointments %}
+<div class="card mb-3">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ apt.appointment_date.strftime('%B %d, %Y') }}</strong> at {{ apt.appointment_time }}
+            </div>
+            <span class="badge bg-success">Completed</span>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if apt.treatment %}
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <h6>Diagnosis:</h6>
+                <p>{{ apt.treatment.diagnosis }}</p>
+            </div>
+            {% if apt.treatment.prescription %}
+            <div class="col-md-12 mb-3">
+                <h6>Prescription:</h6>
+                <p>{{ apt.treatment.prescription }}</p>
+            </div>
+            {% endif %}
+            {% if apt.treatment.notes %}
+            <div class="col-md-12 mb-3">
+                <h6>Notes:</h6>
+                <p>{{ apt.treatment.notes }}</p>
+            </div>
+            {% endif %}
+            {% if apt.treatment.follow_up_date %}
+            <div class="col-md-12">
+                <p><strong>Follow-up Date:</strong> {{ apt.treatment.follow_up_date.strftime('%Y-%m-%d') }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="text-muted">No treatment details available.</p>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="alert alert-info">
+    No completed appointments found for this patient.
+</div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{{ url_for('doctor_appointments_list') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Appointments
+    </a>
+</div>
+{% endblock %}
